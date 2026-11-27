@@ -13,6 +13,9 @@
 #include <NimBLEDevice.h>
 #include <NimBLEScan.h>
 #include <NimBLEBeacon.h>
+#include <GxEPD2_BW.h>
+#include <U8g2_for_Adafruit_GFX.h>
+#include <WebServer.h> 
 
 
 // Variáveis ----------------------------------------------------------------------------------------
@@ -22,8 +25,7 @@ SQLiteManager banco;
 
 // RFID
 MFRC522 rfid(46, 17); 
-MFRC522::MIFARE_Key chaveA = 
-{{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}};
+MFRC522::MIFARE_Key chaveA = {{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}};
 
 // WiFi e MQTT
 WiFiClientSecure conexaoSegura; 
@@ -36,10 +38,18 @@ GFButton sensor(21); // Atenção: Redefinir posição mais tarde no projeto
 int pinoLED = 2; // Atenção: Redefinir posição mais tarde no projeto
 
 // ESP Token
-String token = "1274";
+//String token = "1274";
 
 // Preferencias
-Preferences preferencias; 
+Preferences preferencias;
+
+// Configurações individuais do ESP32
+String ssid = "";
+String senhaWiFi = "";
+String brokerMQTT = "mqtt.janks.dev.br";
+String token = "";
+
+// Dados da obra
 String titulo = "";
 String descricao = "";
 String url = "";
@@ -66,8 +76,60 @@ QRCodeGFX qrcode(tela);
 BLEScan* scannerBluetooth;
 String idDoMeuBeacon = "MEU ID"; // Atenção: Alterar com nosso ID
 
+// Web Servidor
+WebServer servidor(80);
+
+// Cadastro do ESP
+bool novoCadastro = false;
+
 
 // Funções ----------------------------------------------------------------------------------------
+
+// Página Web ESP
+void paginaESP() {
+    File arquivo = LittleFS.open("/cadastroESP.html", "r");
+    if (!arquivo) {
+        servidor.send(404, "text/plain","Arquivo HTML nao encontrado!");
+        return;
+    }
+    servidor.streamFile(arquivo, "text/html; charset=UTF-8");
+    arquivo.close();
+}
+
+// Receber e salvar os dados do formulário
+void salvarCadastroESP() {
+
+    // Recuperar os dados enviados pelo HTML
+    String novoSSID = servidor.arg("ssid");
+    String novaSenha = servidor.arg("senha");
+    String novoBroker = servidor.arg("broker");
+    String novoToken = servidor.arg("token");
+
+    // Apagar dados antigos da obra se o token mudou
+    if (novoToken != token) {
+        preferencias.remove("titulo");
+        preferencias.remove("descricao");
+        preferencias.remove("url");
+    }
+
+    // Salvar as configurações do totem
+    preferencias.putString("ssid", novoSSID);
+    preferencias.putString("senhaWiFi", novaSenha);
+    preferencias.putString("brokerMQTT", novoBroker);
+    preferencias.putString("token", novoToken);
+
+    // Exibir informações no monitor serial
+    Serial.println("Configuracoes salvas!");
+    Serial.println("SSID: " + novoSSID);
+    Serial.println("Broker MQTT: " + novoBroker);
+    Serial.println("Token: " + novoToken);
+
+    // Responder ao navegador
+    servidor.send(200,"text/html; charset=UTF-8","<h2>Configuração salva com sucesso!</h2>");
+
+    novoCadastro = true;
+}
+
 
 // Desenho no E-paper
 void desenharObra() {
@@ -83,16 +145,16 @@ void desenharObra() {
     fontes.setCursor(5, 20);
 
     if (titulo.length() > 20) {
-        int idx = titulo.lastIndexOf(" ", 20);
-        if (idx < 0) {
-            idx = 20;
-        }
-        fontes.print(titulo.substring(0, idx));
-        fontes.setCursor(5, 35);
-        fontes.print(titulo.substring(idx));
-
-    } else {
-        fontes.print(titulo);
+      int idx = titulo.lastIndexOf(" ", 20);
+      if (idx < 0) {
+          idx = 20;
+      }
+      fontes.print(titulo.substring(0, idx));
+      fontes.setCursor(5, 35);
+      fontes.print(titulo.substring(idx));
+    } 
+    else {
+      fontes.print(titulo);
     }
 
     // Descrição
@@ -105,7 +167,7 @@ void desenharObra() {
         j += 15;
         // Evita ultrapassar a altura da tela
         if (60 + j > 120) {
-            break;
+          break;
         }
     }
 
@@ -116,12 +178,9 @@ void desenharObra() {
 }
 
 void telaPreta() {
-
     tela.fillScreen(GxEPD_BLACK);
     tela.display(false);
-
     telaBranca = false;
-
     Serial.println("E-paper: tela preta");
 }
 
@@ -203,12 +262,12 @@ String lerRFID() {
 
 
 // WiFi e MQTT
-
 void reconectarWiFi() { 
-  if (WiFi.status() != WL_CONNECTED) { 
-    WiFi.begin("LabIoT", "4n1m4l5@))!!"); 
-    Serial.print("Conectando ao WiFi..."); 
-    while (WiFi.status() != WL_CONNECTED) { 
+  if (ssid != ""  && WiFi.status() != WL_CONNECTED) { 
+    WiFi.begin(ssid, senhaWiFi); 
+    Serial.print("Conectando ao WiFi...");
+     
+    while (ssid != "" && WiFi.status() != WL_CONNECTED) { 
       Serial.print("."); 
       delay(1000); 
     } 
@@ -237,7 +296,7 @@ void recebeuMensagem(String topico, String conteudo) {
 }
 
 void reconectarMQTT() { 
-  if (!mqtt.connected()) { 
+  if (token != "" && !mqtt.connected()) { 
     Serial.print("Conectando MQTT..."); 
     while(!mqtt.connected()) { 
       mqtt.connect("Brownie", "aula", "zowmad-tavQez"); 
@@ -257,6 +316,14 @@ void setup() {
   Serial.begin(115200); 
   delay(500); 
 
+  // Página Web
+  WiFi.softAP("WiFiMuseu", "bemvindo123"); 
+  Serial.println("WiFi Access Point iniciado!"); 
+  Serial.println("IP: " + WiFi.softAPIP().toString()); 
+  servidor.on("/cadastroESP", HTTP_GET, paginaESP); 
+  servidor.on("/cadastroESP", HTTP_POST, salvarCadastroESP);
+  servidor.begin();
+
   // E-paper
   tela.init();
   tela.setRotation(3);
@@ -270,10 +337,15 @@ void setup() {
   preferencias.begin("museu");
 
   // Carregar os dados salvos
+  ssid = preferencias.getString("ssid", "");
+  senhaWiFi = preferencias.getString("senhaWiFi", "");
+  brokerMQTT = preferencias.getString("brokerMQTT", "mqtt.janks.dev.br");
+  token = preferencias.getString("token", "");
+
+  // Dados da obra
   titulo = preferencias.getString("titulo", "");
   descricao = preferencias.getString("descricao", "");
   url = preferencias.getString("url", "");
-  
 
   // Beacon
   NimBLEDevice::init("");
@@ -295,7 +367,7 @@ void setup() {
   // WiFi e MQTT
   reconectarWiFi(); 
   conexaoSegura.setCACert(certificado1); 
-  mqtt.begin("mqtt.janks.dev.br", 8883, conexaoSegura); 
+  mqtt.begin(brokerMQTT, 8883, conexaoSegura); 
   mqtt.onMessage(recebeuMensagem); 
   mqtt.setKeepAlive(10); 
   mqtt.setWill("tópico da desconexão", "conteúdo"); 
@@ -319,6 +391,28 @@ void setup() {
 // loop ----------------------------------------------------------------------------------------
 
 void loop() { 
+  // Página Web
+  servidor.handleClient(); 
+  // Verificar se houve um novo cadastro pelo site
+  if (novoCadastro) {
+      // Recuperar os novos dados cadastrados
+      ssid = preferencias.getString("ssid", "");
+      senhaWiFi = preferencias.getString("senhaWiFi", "");
+      brokerMQTT = preferencias.getString("brokerMQTT", "mqtt.janks.dev.br");
+      token = preferencias.getString("token", "");
+
+      // Atualizar o endereço do broker MQTT
+      mqtt.begin(brokerMQTT, 8883, conexaoSegura);
+
+      // Iniciar conexão com a nova rede WiFi
+      WiFi.begin(ssid, senhaWiFi);
+
+      // Indicar que as configurações já foram atualizadas
+      novoCadastro = false;
+  }
+
+  int numeroDeConexoes = WiFi.softAPgetStationNum(); 
+
   // Beacon
   scannerBluetooth->getResults(500, false);
 
@@ -341,14 +435,13 @@ void loop() {
   }
 
   // Se passaram 5 segundos sem detectar o Beacon próximo
-  if (beaconProximo &&
-      millis() - ultimaDeteccao >= tempoEspera) {
-      beaconProximo = false;
-      Serial.println("Visitante se afastou!");
+  if (beaconProximo && millis() - ultimaDeteccao >= tempoEspera) {
+    beaconProximo = false;
+    Serial.println("Visitante se afastou!");
   }
 
   // Se o visitante estiver próximo
-  if (beaconProximo) {
+  if (beaconProximo && titulo.length() > 0) {
     // Desenha apenas se necessário
     if (!telaBranca || atualizarTela) {
         desenharObra();
