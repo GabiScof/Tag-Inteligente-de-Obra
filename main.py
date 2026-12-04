@@ -5,6 +5,7 @@ import secrets
 from flask_sqlalchemy import SQLAlchemy
 import json
 import paho.mqtt.client as mqtt
+from sqlalchemy import text
 
 # Configuraçãoes ------------------------------------------------------------------------------------------------
 
@@ -56,9 +57,10 @@ class Obra(db.Model):
     curiosidades = db.Column(db.Text, nullable=True)      
     imagem_url = db.Column(db.String(500), nullable=False)
     token = db.Column(db.String(50), nullable=True) 
+    atracao = db.Column(db.String(150), nullable=True)
     created_at = db.Column(db.DateTime(timezone=False),server_default=db.func.now(),nullable=True)
 
-    def __init__(self, titulo, artista, ano, descricao, curiosidades, imagem_url, token):
+    def __init__(self, titulo, artista, ano, descricao, curiosidades, imagem_url, token, atracao):
         self.titulo = titulo
         self.artista = artista
         self.ano = ano
@@ -66,6 +68,7 @@ class Obra(db.Model):
         self.curiosidades = curiosidades
         self.imagem_url = imagem_url
         self.token = token
+        self.atracao = atracao
         
 # Cria as tabelas no banco de dados automaticamente se não existirem
 with app.app_context():
@@ -177,6 +180,7 @@ def pagina_admin():  # Nome da função único
         curiosidades = request.form.get("curiosidades")
         imagem_url = request.form.get("imagem_url")
         token = request.form.get("token")
+        atracao = request.form.get("atracao")
 
         if not titulo or not token:
             return "Título obrigatório", 400
@@ -190,7 +194,8 @@ def pagina_admin():  # Nome da função único
                 descricao=descricao,
                 curiosidades=curiosidades,
                 imagem_url=imagem_url,
-                token = token
+                token = token,
+                atracao = atracao
             )
 
             db.session.add(nova_obra)
@@ -206,12 +211,14 @@ def pagina_admin():  # Nome da função único
         return redirect("/admin")
 
     obras = Obra.query.order_by(Obra.id.desc()).all()
+    atracoes = db.session.execute(text("SELECT nome FROM atracoes ORDER BY nome")).scalars().all()
 
     print(f"Quantidade de obras encontradas: {len(obras)}")
 
     return render_template(
         "cadastro-obra.html",
-        obras=obras
+        obras=obras,
+        atracoes=atracoes
     )
 
 
@@ -266,6 +273,7 @@ def editar_obra(obra_id):
     descricao = (request.form.get("descricao") or "").strip()
     curiosidades = (request.form.get("curiosidades") or "").strip()
     token = (request.form.get("token") or "").strip()
+    atracao = request.form.get("atracao")
 
     if not titulo:
         return "Título obrigatório", 400
@@ -284,6 +292,7 @@ def editar_obra(obra_id):
         obra.descricao = descricao
         obra.curiosidades = curiosidades
         obra.token = token
+        obra.atracao = atracao
 
         # Atualiza o token atual
         publicar_atualizacao_obra(token) # Envia para o MQTT
@@ -337,4 +346,3 @@ def visualizar_obra(token):
     return render_template("obra.html",obra=obra)
 
 app.run(port=5000)
-
