@@ -44,6 +44,25 @@
         required
     >
 
+    <!-- Atração -->
+    <label for="atracao">
+        Atração *
+    </label>
+
+    <select id="atracao" name="atracao" required>
+
+        <option value="" disabled selected>
+            Selecione uma atração
+        </option>
+
+        {% for atracao in atracoes %}
+            <option value="{{ atracao }}">
+                {{ atracao }}
+            </option>
+        {% endfor %}
+
+    </select>
+
     <!-- Artista -->
     <label for="artista">
         Artista
@@ -186,6 +205,7 @@
                                     data-descricao="{{ obra.descricao | e }}"
                                     data-curiosidades="{{ (obra.curiosidades or '') | e }}"
                                     data-token="{{ (obra.token or '') | e }}"
+                                    data-atracao="{{ (obra.atracao or '') | e }}"
                                     onclick="editarObra(this)">
                                     Editar
                                 </button>
@@ -230,6 +250,18 @@
                        name="titulo"
                        maxlength="150"
                        required>
+                
+                <label for="editarAtracao">Atração *</label>
+                <select id="editarAtracao" name="atracao" required>
+                    <option value="" disabled selected>
+                        Selecione uma atração
+                    </option>
+                    {% for atracao in atracoes %}
+                        <option value="{{ atracao }}">
+                            {{ atracao }}
+                        </option>
+                    {% endfor %}
+                </select>
 
                 <label for="editarArtista">Artista</label>
                 <input type="text"
@@ -312,6 +344,7 @@ function editarObra(botao) {
     document.getElementById("editarDescricao").value = dados.descricao;
     document.getElementById("editarCuriosidades").value = dados.curiosidades;
     document.getElementById("editarToken").value = dados.token;
+    document.getElementById("editarAtracao").value = dados.atracao;
 
     formulario.action = `/obras/${dados.id}/editar`;
 
