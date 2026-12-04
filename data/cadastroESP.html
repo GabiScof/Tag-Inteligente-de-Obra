@@ -304,28 +304,22 @@
 
         // Mostrar ou ocultar a senha WiFi
         function mostrarSenha() {
-
             const senha = document.getElementById("senha");
             const botao = document.getElementById("botaoSenha");
 
             if (senha.type === "password") {
-
                 senha.type = "text";
                 botao.textContent = "Ocultar";
 
             } else {
-
                 senha.type = "password";
                 botao.textContent = "Mostrar";
-
             }
         }
 
         // Atualizar a visualização do tópico MQTT
         function atualizarTopico() {
-
             const token = document.getElementById("token").value;
-
             document.getElementById("topicoMQTT").textContent =
                 "obra/" + (token || "...");
 
