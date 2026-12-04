@@ -16,9 +16,13 @@
 #include <GxEPD2_BW.h>
 #include <U8g2_for_Adafruit_GFX.h>
 #include <WebServer.h> 
-
+#include <BarcodeGFX.h>
+#include <QRCodeGFX.h>
 
 // Variáveis ----------------------------------------------------------------------------------------
+
+// Estado Wiifi
+int estadoWifi = 0; // Wifi ESP
 
 // Banco de Dados
 SQLiteManager banco; 
@@ -36,6 +40,7 @@ GFButton sensor(21); // Atenção: Redefinir posição mais tarde no projeto
 
 // LED
 int pinoLED = 2; // Atenção: Redefinir posição mais tarde no projeto
+GFButton botao(1); // Troca Wifi
 
 // ESP Token
 //String token = "1274";
@@ -74,7 +79,7 @@ QRCodeGFX qrcode(tela);
 
 // Beacon
 BLEScan* scannerBluetooth;
-String idDoMeuBeacon = "MEU ID"; // Atenção: Alterar com nosso ID
+String idDoMeuBeacon = "00100203-0405-0607-0809-0a0b0c0d0e0f"; // Atenção: Alterar com nosso ID
 
 // Web Servidor
 WebServer servidor(80);
@@ -84,6 +89,21 @@ bool novoCadastro = false;
 
 
 // Funções ----------------------------------------------------------------------------------------
+
+// Botão
+void botaoPressionado (GFButton& botaoDoEvento) {
+ Serial.println("Botão foi pressionado!");
+ if (estadoWifi == 1){
+  estadoWifi = 0;
+  
+ }
+ else {
+  estadoWifi = 1;
+ }
+ preferencias.putInt("estadoWifi", estadoWifi);
+  esp_restart();
+} 
+
 
 // Página Web ESP
 void paginaESP() {
@@ -263,13 +283,19 @@ String lerRFID() {
 
 // WiFi e MQTT
 void reconectarWiFi() { 
-  if (ssid != ""  && WiFi.status() != WL_CONNECTED) { 
+  if (WiFi.status() != WL_CONNECTED) { 
     WiFi.begin(ssid, senhaWiFi); 
     Serial.print("Conectando ao WiFi...");
-     
-    while (ssid != "" && WiFi.status() != WL_CONNECTED) { 
+    
+    int contador = 0;
+    while (WiFi.status() != WL_CONNECTED) { 
       Serial.print("."); 
       delay(1000); 
+      if (contador == 5){
+        return;
+      }
+      contador ++;
+
     } 
     Serial.print("conectado!\nEndereço IP: "); 
     Serial.println(WiFi.localIP()); 
@@ -296,7 +322,7 @@ void recebeuMensagem(String topico, String conteudo) {
 }
 
 void reconectarMQTT() { 
-  if (token != "" && !mqtt.connected()) { 
+  if (!mqtt.connected()) { 
     Serial.print("Conectando MQTT..."); 
     while(!mqtt.connected()) { 
       mqtt.connect("Brownie", "aula", "zowmad-tavQez"); 
@@ -316,25 +342,11 @@ void setup() {
   Serial.begin(115200); 
   delay(500); 
 
-  // Página Web
-  WiFi.softAP("WiFiMuseu", "bemvindo123"); 
-  Serial.println("WiFi Access Point iniciado!"); 
-  Serial.println("IP: " + WiFi.softAPIP().toString()); 
-  servidor.on("/cadastroESP", HTTP_GET, paginaESP); 
-  servidor.on("/cadastroESP", HTTP_POST, salvarCadastroESP);
-  servidor.begin();
-
-  // E-paper
-  tela.init();
-  tela.setRotation(3);
-  fontes.begin(tela);
-  fontes.setForegroundColor(GxEPD_BLACK);
-  tela.fillScreen(GxEPD_BLACK);
-  tela.display(false);
-  telaBranca = false;
-
   // Preferences
   preferencias.begin("museu");
+
+  // Carregar estado WiFi
+  estadoWifi = preferencias.getInt("estadoWifi", 0);
 
   // Carregar os dados salvos
   ssid = preferencias.getString("ssid", "");
@@ -347,116 +359,148 @@ void setup() {
   descricao = preferencias.getString("descricao", "");
   url = preferencias.getString("url", "");
 
-  // Beacon
-  NimBLEDevice::init("");
-  scannerBluetooth = NimBLEDevice::getScan();
-  scannerBluetooth->setScanCallbacks(new MeuRastreador());
+  botao.setHoldHandler(botaoPressionado);
+  
+  if (estadoWifi == 0){
+    // Página Web
+    WiFi.softAP("museu", "senha123"); 
+    Serial.println("WiFi Access Point iniciado!"); 
+    Serial.println("IP: " + WiFi.softAPIP().toString()); 
+    servidor.on("/cadastroESP", HTTP_GET, paginaESP); 
+    servidor.on("/cadastroESP", HTTP_POST, salvarCadastroESP);
+    servidor.begin();
 
-  // Sensor Movimento
-  sensor.setPressHandler(inercia); 
-  sensor.setReleaseHandler(movimento); 
+    // QR Code WiFi
+    tela.init();
+    tela.setRotation(3);
+    fontes.begin(tela);
+    fontes.setForegroundColor(GxEPD_BLACK);
+    tela.fillScreen(GxEPD_BLACK);
+    tela.display(false);
+    telaBranca = false;
+    qrcode.setScale(3);
+    qrcode.draw("192.168.4.1/cadastroESP", 180, 0);
+    tela.display(true);
+  }
+  else{
+    // E-paper
+    tela.init();
+    tela.setRotation(3);
+    fontes.begin(tela);
+    fontes.setForegroundColor(GxEPD_BLACK);
+    tela.fillScreen(GxEPD_BLACK);
+    tela.display(false);
+    telaBranca = false;
 
-  // LED
-  pinMode(pinoLED, OUTPUT);  
-  digitalWrite(pinoLED, HIGH); 
+    // Beacon
+    NimBLEDevice::init("");
+    scannerBluetooth = NimBLEDevice::getScan();
+    scannerBluetooth->setScanCallbacks(new MeuRastreador());
 
-  // RFID
-  SPI.begin(); 
-  rfid.PCD_Init();
+    // Sensor Movimento
+    sensor.setPressHandler(inercia); 
+    sensor.setReleaseHandler(movimento); 
 
-  // WiFi e MQTT
-  reconectarWiFi(); 
-  conexaoSegura.setCACert(certificado1); 
-  mqtt.begin(brokerMQTT, 8883, conexaoSegura); 
-  mqtt.onMessage(recebeuMensagem); 
-  mqtt.setKeepAlive(10); 
-  mqtt.setWill("tópico da desconexão", "conteúdo"); 
-  reconectarMQTT(); 
+    // LED
+    pinMode(pinoLED, OUTPUT);  
+    digitalWrite(pinoLED, HIGH); 
+
+    pinMode(10,OUTPUT);
+    pinMode(14,OUTPUT);
+    pinMode(15,OUTPUT);
+
+    // RFID
+    SPI.begin(); 
+    rfid.PCD_Init();
+
+    // WiFi e MQTT
+    reconectarWiFi(); 
+    conexaoSegura.setCACert(certificado1); 
+    mqtt.begin(brokerMQTT.c_str(), 8883, conexaoSegura); 
+    mqtt.onMessage(recebeuMensagem); 
+    mqtt.setKeepAlive(10); 
+    mqtt.setWill("tópico da desconexão", "conteúdo"); 
+    reconectarMQTT(); 
+  }
 
   // Banco de Dados
-  if (!LittleFS.begin(false)) { 
-    Serial.println("Erro LittleFS!"); 
-    while (true); 
-  } 
-  try { 
-    banco.open("/littlefs/banco.db"); 
-  } 
-  catch (const std::exception &e) { 
-    Serial.println(e.what()); 
-    while (true); 
-  }
+    if (!LittleFS.begin(false)) { 
+      Serial.println("Erro LittleFS!"); 
+      while (true); 
+    } 
+    try { 
+      banco.open("/littlefs/banco.db"); 
+    } 
+    catch (const std::exception &e) { 
+      Serial.println(e.what()); 
+      while (true); 
+    }
+  
 } 
 
 
 // loop ----------------------------------------------------------------------------------------
 
-void loop() { 
-  // Página Web
-  servidor.handleClient(); 
+void loop() {
+  // Botão
+  botao.process(); 
+
+ 
+
   // Verificar se houve um novo cadastro pelo site
-  if (novoCadastro) {
-      // Recuperar os novos dados cadastrados
-      ssid = preferencias.getString("ssid", "");
-      senhaWiFi = preferencias.getString("senhaWiFi", "");
-      brokerMQTT = preferencias.getString("brokerMQTT", "mqtt.janks.dev.br");
-      token = preferencias.getString("token", "");
-
-      // Atualizar o endereço do broker MQTT
-      mqtt.begin(brokerMQTT, 8883, conexaoSegura);
-
-      // Iniciar conexão com a nova rede WiFi
-      WiFi.begin(ssid, senhaWiFi);
-
-      // Indicar que as configurações já foram atualizadas
-      novoCadastro = false;
+  if (estadoWifi == 0){
+     // Página Web
+    servidor.handleClient(); 
+    int numeroDeConexoes = WiFi.softAPgetStationNum(); 
   }
+  else{
 
-  int numeroDeConexoes = WiFi.softAPgetStationNum(); 
+    // Beacon
+    scannerBluetooth->getResults(500, false);
 
-  // Beacon
-  scannerBluetooth->getResults(500, false);
+    // Sensor Movimento
+    sensor.process(); 
 
-  // Sensor Movimento
-  sensor.process(); 
+    // RFID
+    if (rfid.PICC_IsNewCardPresent() && 
+      rfid.PICC_ReadCardSerial()){ 
+      String id = lerRFID(); 
+      Serial.println("UID: " + id); 
+      String texto = lerTextoDoBloco(6); 
+      Serial.println("Bloco 6: " + texto); 
+      
+      rfid.PICC_HaltA(); 
+      rfid.PCD_StopCrypto1(); 
 
-  // RFID
-  if (rfid.PICC_IsNewCardPresent() && 
-    rfid.PICC_ReadCardSerial()){ 
-    String id = lerRFID(); 
-    Serial.println("UID: " + id); 
-    String texto = lerTextoDoBloco(6); 
-    Serial.println("Bloco 6: " + texto); 
-     
-    rfid.PICC_HaltA(); 
-    rfid.PCD_StopCrypto1(); 
-
-    // MQTT
-    mqtt.publish("saida/RFID", texto);
-  }
-
-  // Se passaram 5 segundos sem detectar o Beacon próximo
-  if (beaconProximo && millis() - ultimaDeteccao >= tempoEspera) {
-    beaconProximo = false;
-    Serial.println("Visitante se afastou!");
-  }
-
-  // Se o visitante estiver próximo
-  if (beaconProximo && titulo.length() > 0) {
-    // Desenha apenas se necessário
-    if (!telaBranca || atualizarTela) {
-        desenharObra();
-        atualizarTela = false;
+      // MQTT
+      mqtt.publish("saida/RFID", texto);
     }
-  } 
-  else {
-    // Se não houver visitante, deixa a tela preta
-    if (telaBranca) {
-        telaPreta();
-    }
-  }
 
-  // WiFi e MQTT
-  reconectarWiFi(); 
-  reconectarMQTT(); 
-  mqtt.loop(); 
+    // Se passaram 5 segundos sem detectar o Beacon próximo
+    if (beaconProximo && millis() - ultimaDeteccao >= tempoEspera) {
+      beaconProximo = false;
+      Serial.println("Visitante se afastou!");
+    }
+
+    // Se o visitante estiver próximo
+    if (beaconProximo && titulo.length() > 0) {
+      // Desenha apenas se necessário
+      if (!telaBranca || atualizarTela) {
+          desenharObra();
+          atualizarTela = false;
+      }
+    } 
+    else {
+      // Se não houver visitante, deixa a tela preta
+      if (telaBranca) {
+          telaPreta();
+      }
+    }
+    
+    // WiFi e MQTT
+    reconectarWiFi(); 
+    reconectarMQTT(); 
+    mqtt.loop(); 
+  }
+  
 }
