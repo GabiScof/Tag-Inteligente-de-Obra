@@ -57,10 +57,13 @@ class Obra(db.Model):
     curiosidades = db.Column(db.Text, nullable=True)      
     imagem_url = db.Column(db.String(500), nullable=False)
     token = db.Column(db.String(50), nullable=True) 
+    id_emissor = db.Column(db.String(36), nullable=True)
+    coordenada_x = db.Column(db.Float, nullable=True)
+    coordenada_y = db.Column(db.Float, nullable=True)
     atracao = db.Column(db.String(150), nullable=True)
     created_at = db.Column(db.DateTime(timezone=False),server_default=db.func.now(),nullable=True)
 
-    def __init__(self, titulo, artista, ano, descricao, curiosidades, imagem_url, token, atracao):
+    def __init__(self, titulo, artista, ano, descricao, curiosidades, imagem_url, token, atracao, coordenada_x, coordenada_y, id_emissor):
         self.titulo = titulo
         self.artista = artista
         self.ano = ano
@@ -68,6 +71,9 @@ class Obra(db.Model):
         self.curiosidades = curiosidades
         self.imagem_url = imagem_url
         self.token = token
+        self.coordenada_x = coordenada_x
+        self.coordenada_y = coordenada_y
+        self.id_emissor = id_emissor
         self.atracao = atracao
         
 # Cria as tabelas no banco de dados automaticamente se não existirem
@@ -100,6 +106,9 @@ def publicar_atualizacao_obra(token):
             "descricao": obra.descricao,
             "curiosidades": obra.curiosidades,
             "imagem_url": obra.imagem_url,
+            "coordenada_x": obra.coordenada_x,
+            "coordenada_y": obra.coordenada_y,
+            "id_emissor": obra.id_emissor,
             "url": url_for("visualizar_obra",token=token,_external=True)
         }
 
@@ -180,6 +189,9 @@ def pagina_admin():  # Nome da função único
         curiosidades = request.form.get("curiosidades")
         imagem_url = request.form.get("imagem_url")
         token = request.form.get("token")
+        id_emissor = "aabbccdd-0000-0000-0000-00000000" + token
+        coordenada_x = request.form.get("coordenada_x")
+        coordenada_y = request.form.get("coordenada_y")
         atracao = request.form.get("atracao")
 
         if not titulo or not token:
@@ -195,6 +207,9 @@ def pagina_admin():  # Nome da função único
                 curiosidades=curiosidades,
                 imagem_url=imagem_url,
                 token = token,
+                id_emissor = id_emissor,
+                coordenada_x = coordenada_x,
+                coordenada_y = coordenada_y,
                 atracao = atracao
             )
 
@@ -273,6 +288,9 @@ def editar_obra(obra_id):
     descricao = (request.form.get("descricao") or "").strip()
     curiosidades = (request.form.get("curiosidades") or "").strip()
     token = (request.form.get("token") or "").strip()
+    id_emissor = (request.form.get("id_emissor") or "").strip()
+    coordenada_x = (request.form.get("coordenada_x") or "").strip()
+    coordenada_y = (request.form.get("coordenada_y") or "").strip()
     atracao = request.form.get("atracao")
 
     if not titulo:
@@ -292,6 +310,9 @@ def editar_obra(obra_id):
         obra.descricao = descricao
         obra.curiosidades = curiosidades
         obra.token = token
+        obra.id_emissor = id_emissor
+        obra.coordenada_x = coordenada_x
+        obra.coordenada_y = coordenada_y
         obra.atracao = atracao
 
         # Atualiza o token atual
