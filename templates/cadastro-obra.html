@@ -128,6 +128,41 @@
         rows="4"
     ></textarea>
 
+    <!-- Coordenadas -->
+    <div class="linha-coordenadas">
+
+        <div class="campo-coordenada">
+            <label for="coordenada_x">
+                Coordenada X *
+            </label>
+
+            <input
+                type="number"
+                id="coordenada_x"
+                name="coordenada_x"
+                step="any"
+                placeholder="Ex.: 2.5"
+                required
+            >
+        </div>
+
+        <div class="campo-coordenada">
+            <label for="coordenada_y">
+                Coordenada Y *
+            </label>
+
+            <input
+                type="number"
+                id="coordenada_y"
+                name="coordenada_y"
+                step="any"
+                placeholder="Ex.: 3.5"
+                required
+            >
+        </div>
+
+    </div>
+
     <!-- Token administrativo -->
     <label for="token">
         Token administrativo *
@@ -138,8 +173,21 @@
         id="token"
         name="token"
         autocomplete="off"
+        maxlength="4"
+        pattern="[0-9]{4}"
+        oninput="atualizarPreviewBeacon()"
         required
     >
+
+    <!-- Preview do ID Emissor -->
+    <div class="preview-beacon">
+        <span>ID Emissor — Beacon BLE</span>
+
+        <div id="previewIdEmissor">
+            aabbccdd-0000-0000-0000-00000000XXXX
+        </div>
+    </div>
+
 
     <!-- Botões -->
     <button type="submit">
@@ -205,6 +253,8 @@
                                     data-descricao="{{ obra.descricao | e }}"
                                     data-curiosidades="{{ (obra.curiosidades or '') | e }}"
                                     data-token="{{ (obra.token or '') | e }}"
+                                    data-x="{{ obra.coordenada_x if obra.coordenada_x is not none else '' }}"
+                                    data-y="{{ obra.coordenada_y if obra.coordenada_y is not none else '' }}"
                                     data-atracao="{{ (obra.atracao or '') | e }}"
                                     onclick="editarObra(this)">
                                     Editar
@@ -299,6 +349,30 @@
                     maxlength="50"
                     required>
 
+                <label for="editarCoordenadaX">
+                    Coordenada X *
+                </label>
+
+                <input
+                    type="number"
+                    id="editarCoordenadaX"
+                    name="coordenada_x"
+                    step="any"
+                    required
+                >
+
+                <label for="editarCoordenadaY">
+                    Coordenada Y *
+                </label>
+
+                <input
+                    type="number"
+                    id="editarCoordenadaY"
+                    name="coordenada_y"
+                    step="any"
+                    required
+>
+
                 <div class="botoes-edicao">
                     <button type="submit">
                         Salvar alterações
@@ -344,6 +418,8 @@ function editarObra(botao) {
     document.getElementById("editarDescricao").value = dados.descricao;
     document.getElementById("editarCuriosidades").value = dados.curiosidades;
     document.getElementById("editarToken").value = dados.token;
+    document.getElementById("editarCoordenadaX").value = dados.x;
+    document.getElementById("editarCoordenadaY").value = dados.y;
     document.getElementById("editarAtracao").value = dados.atracao;
 
     formulario.action = `/obras/${dados.id}/editar`;
@@ -361,6 +437,16 @@ document.addEventListener("DOMContentLoaded", function() {
         abrirObras();
     }
 });
+
+function atualizarPreviewBeacon() {
+
+    const token = document.getElementById("token").value;
+
+    const prefixo = "aabbccdd-0000-0000-0000-00000000";
+
+    document.getElementById("previewIdEmissor").textContent =
+        prefixo + (token || "XXXX");
+}
 
 </script>
 
