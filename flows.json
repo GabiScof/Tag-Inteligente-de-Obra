@@ -1,0 +1,683 @@
+[
+    {
+        "id": "0eee7022402987e8",
+        "type": "tab",
+        "label": "O FLUXO",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "09c9eedce6afbb75",
+        "type": "mqtt in",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "topic": "busca_visitante/#",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "1eb48b727dd93a43",
+        "nl": true,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 160,
+        "y": 100,
+        "wires": [
+            [
+                "f6ea3097689bd7f6",
+                "d56081b0364702c2"
+            ]
+        ]
+    },
+    {
+        "id": "f6ea3097689bd7f6",
+        "type": "change",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "rules": [
+            {
+                "t": "move",
+                "p": "payload.id",
+                "pt": "msg",
+                "to": "queryParameters.ID_RFID",
+                "tot": "msg"
+            },
+            {
+                "t": "move",
+                "p": "payload.id_obra",
+                "pt": "msg",
+                "to": "queryParameters.id_obra",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 400,
+        "y": 100,
+        "wires": [
+            [
+                "e8a58b0e85d95ecf",
+                "b165e07de33c39fb",
+                "c916f39fc7bc68cf"
+            ]
+        ]
+    },
+    {
+        "id": "e8a58b0e85d95ecf",
+        "type": "postgresql",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "query": "SELECT cliente_id\nFROM pulseira\nWHERE rfid = $ID_RFID;",
+        "postgreSQLConfig": "1251550e75985b59",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 610,
+        "y": 100,
+        "wires": [
+            [
+                "823df0889780ed6b",
+                "3df8a6daec6cfd3d"
+            ]
+        ]
+    },
+    {
+        "id": "b165e07de33c39fb",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 1",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 440,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "d56081b0364702c2",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 2",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 200,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "51572ba8c118ea05",
+        "type": "mqtt out",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "topic": "",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "1eb48b727dd93a43",
+        "x": 1730,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "dcf0d0d3ac565d20",
+        "type": "template",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "json",
+        "syntax": "mustache",
+        "template": "{       \n\"nome\": \"{{payload.0.nome}}\",\n\"obras_vistas\":\"{{payload.0.obras_vistas}}\",\n\"ID_CLIENTE\": \"{{payload.0.id}}\"\n}",
+        "output": "json",
+        "x": 1320,
+        "y": 100,
+        "wires": [
+            [
+                "7115a257c95d91ef",
+                "e0e4136c1b53048d"
+            ]
+        ]
+    },
+    {
+        "id": "17322fd196ddef3b",
+        "type": "mqtt in",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "topic": "Atualiza_vis/#",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "1eb48b727dd93a43",
+        "nl": true,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 400,
+        "wires": [
+            [
+                "769db9e4b69c69f4",
+                "46b1455fef40f4b1"
+            ]
+        ]
+    },
+    {
+        "id": "769db9e4b69c69f4",
+        "type": "change",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "rules": [
+            {
+                "t": "move",
+                "p": "payload",
+                "pt": "msg",
+                "to": "queryParameters",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 410,
+        "y": 400,
+        "wires": [
+            [
+                "25552f370a199856",
+                "f4ad1efb1a1fde1e"
+            ]
+        ]
+    },
+    {
+        "id": "f4ad1efb1a1fde1e",
+        "type": "postgresql",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "query": "UPDATE visitante\nSET obras_vistas = $obras_vistas\nWHERE id = $cliente_id;",
+        "postgreSQLConfig": "1251550e75985b59",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 850,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "25552f370a199856",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 3",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "46b1455fef40f4b1",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 4",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 320,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "b27031a003097428",
+        "type": "mqtt in",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "topic": "presença",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "1eb48b727dd93a43",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 640,
+        "wires": [
+            [
+                "2af60cae45d97b8e",
+                "6df21dbe6db05d11"
+            ]
+        ]
+    },
+    {
+        "id": "2af60cae45d97b8e",
+        "type": "change",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "rules": [
+            {
+                "t": "move",
+                "p": "payload",
+                "pt": "msg",
+                "to": "queryParameters",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 370,
+        "y": 640,
+        "wires": [
+            [
+                "a82b71db1f82d1aa",
+                "4be97623d7e40feb"
+            ]
+        ]
+    },
+    {
+        "id": "a82b71db1f82d1aa",
+        "type": "postgresql",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "query": "UPDATE visitante SET obras_vistas = $obras_vistas WHERE id = $id;",
+        "postgreSQLConfig": "1251550e75985b59",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 650,
+        "y": 640,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6df21dbe6db05d11",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 5",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 280,
+        "y": 740,
+        "wires": []
+    },
+    {
+        "id": "4be97623d7e40feb",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 6",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 550,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "823df0889780ed6b",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 7",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 860,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "7115a257c95d91ef",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 8",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1420,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "441f42a73c07691d",
+        "type": "postgresql",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "query": "SELECT nome, obras_vistas,id  FROM visitante WHERE id = $cliente_id;",
+        "postgreSQLConfig": "1251550e75985b59",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 1110,
+        "y": 100,
+        "wires": [
+            [
+                "dcf0d0d3ac565d20",
+                "44ae168d9336b958"
+            ]
+        ]
+    },
+    {
+        "id": "3df8a6daec6cfd3d",
+        "type": "change",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "rules": [
+            {
+                "t": "move",
+                "p": "payload.0.cliente_id",
+                "pt": "msg",
+                "to": "queryParameters.cliente_id",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 870,
+        "y": 100,
+        "wires": [
+            [
+                "441f42a73c07691d",
+                "e286a986f56947c3"
+            ]
+        ]
+    },
+    {
+        "id": "e286a986f56947c3",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 9",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1060,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "44ae168d9336b958",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 10",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1200,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "06d076dfd318f969",
+        "type": "mqtt in",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "topic": "B1/beacons",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "1eb48b727dd93a43",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 130,
+        "y": 880,
+        "wires": [
+            [
+                "1e619ceef961ad6c",
+                "417525d36e66022f"
+            ]
+        ]
+    },
+    {
+        "id": "1e619ceef961ad6c",
+        "type": "change",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "rules": [
+            {
+                "t": "move",
+                "p": "payload",
+                "pt": "msg",
+                "to": "queryParameters",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 390,
+        "y": 880,
+        "wires": [
+            [
+                "4627068db9bd7133",
+                "fd3781a58bd924e4"
+            ]
+        ]
+    },
+    {
+        "id": "4627068db9bd7133",
+        "type": "postgresql",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "query": "INSERT INTO B1_Beacons (dist, id_beacon, id_atracoes) VALUES\n($dist, $id_beacon, $id_atracoes);",
+        "postgreSQLConfig": "1251550e75985b59",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 690,
+        "y": 880,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "417525d36e66022f",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 11",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "fd3781a58bd924e4",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 12",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 680,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "c916f39fc7bc68cf",
+        "type": "postgresql",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "query": "INSERT INTO visitas (obra) VALUES ($id_obra)",
+        "postgreSQLConfig": "1251550e75985b59",
+        "split": false,
+        "rowsPerMsg": 1,
+        "outputs": 1,
+        "x": 610,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e0e4136c1b53048d",
+        "type": "template",
+        "z": "0eee7022402987e8",
+        "name": "",
+        "field": "topic",
+        "fieldType": "msg",
+        "format": "text",
+        "syntax": "mustache",
+        "template": "resultado_busca_visitante/{{queryParameters.id_obra}}",
+        "output": "str",
+        "x": 1520,
+        "y": 100,
+        "wires": [
+            [
+                "51572ba8c118ea05",
+                "dc6644db3348e1ed"
+            ]
+        ]
+    },
+    {
+        "id": "dc6644db3348e1ed",
+        "type": "debug",
+        "z": "0eee7022402987e8",
+        "name": "debug 13",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1620,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "1eb48b727dd93a43",
+        "type": "mqtt-broker",
+        "name": "MQTT Aula",
+        "broker": "mqtt.janks.dev.br",
+        "port": "8883",
+        "tls": "",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": "5",
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "1251550e75985b59",
+        "type": "postgreSQLConfig",
+        "name": "PostgreSQL",
+        "host": "postgresql.janks.dev.br",
+        "hostFieldType": "str",
+        "port": "5432",
+        "portFieldType": "num",
+        "database": "projeto_b",
+        "databaseFieldType": "str",
+        "ssl": "true",
+        "sslFieldType": "bool",
+        "applicationName": "",
+        "applicationNameType": "str",
+        "max": "10",
+        "maxFieldType": "num",
+        "idle": "1000",
+        "idleFieldType": "num",
+        "connectionTimeout": "10000",
+        "connectionTimeoutFieldType": "num",
+        "user": "iot",
+        "userFieldType": "str",
+        "password": "pepcon-garton",
+        "passwordFieldType": "str"
+    }
+]
