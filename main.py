@@ -39,6 +39,7 @@ class Visitante(db.Model):
     email = db.Column(db.String(120), nullable=False)
     rfid = db.Column(db.String(50), unique=True, nullable=False)
     consentimento = db.Column(db.Boolean, nullable=False)
+    obras_vistas = db.Column(db.String(255),nullable=False,default="[0,0,0,0,0,0,0]",server_default=text("'[0,0,0,0,0,0,0]'"))
 
     def __init__(self, nome, email, rfid, consentimento):
         self.nome = nome
@@ -63,7 +64,7 @@ class Obra(db.Model):
     atracao = db.Column(db.String(150), nullable=True)
     created_at = db.Column(db.DateTime(timezone=False),server_default=db.func.now(),nullable=True)
 
-    def __init__(self, titulo, artista, ano, descricao, curiosidades, imagem_url, token, atracao, coordenada_x, coordenada_y, id_emissor):
+    def __init__(self, titulo, artista, ano, descricao, curiosidades, imagem_url, token, coordenada_x,  coordenada_y, id_emissor, atracao):
         self.titulo = titulo
         self.artista = artista
         self.ano = ano
@@ -106,8 +107,8 @@ def publicar_atualizacao_obra(token):
             "descricao": obra.descricao,
             "curiosidades": obra.curiosidades,
             "imagem_url": obra.imagem_url,
-            "coordenada_x": obra.coordenada_x,
-            "coordenada_y": obra.coordenada_y,
+            # "coordenada_x": obra.coordenada_x,
+            # "coordenada_y": obra.coordenada_y,
             "id_emissor": obra.id_emissor,
             "url": url_for("visualizar_obra",token=token,_external=True)
         }
@@ -208,8 +209,8 @@ def pagina_admin():  # Nome da função único
                 imagem_url=imagem_url,
                 token = token,
                 id_emissor = id_emissor,
-                coordenada_x = coordenada_x,
-                coordenada_y = coordenada_y,
+                coordenada_x = None,
+                coordenada_y = None,
                 atracao = atracao
             )
 
