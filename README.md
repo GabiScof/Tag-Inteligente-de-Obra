@@ -121,6 +121,27 @@ Os arquivos de modelagem estão disponíveis no formato STL, permitindo a visual
 
 <br>
 
+### Resultado da Fabricação do Protótipo
+
+Após a etapa de modelagem, foi realizada a impressão 3D da estrutura e a montagem dos componentes eletrônicos, resultando no protótipo funcional apresentado abaixo.
+
+<div align="center">
+  <img src="imagens/Caixa.png" alt="Protótipo final do Tag Inteligente de Obra" width="70%">
+  <p><em>Protótipo desenvolvido após a impressão 3D e a integração dos componentes eletrônicos.</em></p>
+</div>
+
+A estrutura foi desenvolvida para integrar os seguintes elementos:
+
+- **Display e-paper:** apresentação do título, da descrição e do QR Code da obra;
+- **Sensor ultrassônico:** detecção de aproximações excessivas dos visitantes;
+- **Leitor RFID:** identificação do visitante e registro da visita à obra;
+- **Buzzer:** emissão de alertas sonoros;
+- **ESP32 e PCB:** processamento, comunicação e controle dos componentes eletrônicos.
+
+O resultado integra o desenvolvimento mecânico, eletrônico e computacional em um único dispositivo, permitindo a interação dos visitantes com as obras, a atualização remota das informações e o monitoramento das visitas.
+
+<br>
+
 ## Plataforma Web
 
 A plataforma web foi desenvolvida para permitir o gerenciamento centralizado das informações do sistema, facilitando o cadastro de visitantes, o gerenciamento das obras e a configuração dos dispositivos.
