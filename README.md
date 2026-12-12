@@ -97,7 +97,6 @@ O ESP32 atua como unidade central de processamento, sendo responsável pelo cont
 | **RFID** | Identificação dos visitantes cadastrados. |
 | **Sensor de proximidade** | Identificação de aproximações excessivas em relação à obra. |
 | **Buzzer** | Emissão de alertas sonoros quando o limite de proximidade é ultrapassado. |
-| **LED** | Sinalização visual do sistema. |
 | **Botão de configuração** | Permite acessar o modo de configuração do ESP32. |
 | **PCB** | Integração e organização dos componentes eletrônicos em uma placa de circuito impresso. |
 
@@ -284,7 +283,6 @@ Tag-Inteligente-de-Obra/
 | **RFID** | Identificação dos visitantes. |
 | **Beacon Bluetooth (BLE)** | Detecção de aproximação. |
 | **Sensor de proximidade** | Detecção de aproximações excessivas. |
-| **LED** | Sinalização visual. |
 | **Buzzer** | Sinalização sonora e proteção das obras. |
 | **Display e-paper** | Exibição de informações, QR Codes e mensagens de alerta. |
 | **Node-RED** | Integração e automação dos fluxos de comunicação. |
