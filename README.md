@@ -104,6 +104,16 @@ O desenvolvimento de uma PCB própria permite concentrar os componentes eletrôn
 
 <br>
 
+
+### Desenvolvimento da PCB — EasyEDA
+
+A placa de circuito impresso (PCB) foi desenvolvida utilizando o software **EasyEDA**, com o objetivo de integrar os componentes eletrônicos necessários ao funcionamento do totem inteligente.
+
+O arquivo original do projeto está disponibilizado no formato JSON, permitindo sua importação no EasyEDA para visualização, edição e reprodução do projeto eletrônico.
+
+📁 [Acessar o projeto da PCB no EasyEDA](PCB.json)
+
+
 ## Modelagem 3D
 
 Para acomodar e proteger os componentes eletrônicos, foi desenvolvida uma estrutura física personalizada para o totem, utilizando técnicas de modelagem e impressão 3D.
@@ -255,7 +265,7 @@ Tag-Inteligente-de-Obra/
 ├── grafana.json
 ├── main.cpp
 ├── main.py
-├── simulador_mqtt.py
+├── PCB.json
 └── README.md
 ```
 
@@ -277,7 +287,7 @@ Tag-Inteligente-de-Obra/
 | [`main.py`](main.py) | Código responsável pela execução dos servidores web utilizados para o cadastro e gerenciamento de visitantes e obras. |
 | [`flows.json`](flows.json) | Arquivo contendo os fluxos de integração e automação desenvolvidos no Node-RED. |
 | [`grafana.json`](grafana.json) | Arquivo de configuração dos dashboards desenvolvidos no Grafana. |
-| [`simulador_mqtt.py`](simulador_mqtt.py) | Script Python destinado à simulação de mensagens MQTT para testes e validação da comunicação do sistema. |
+| [`PCB.json`](PCB.json) | Arquivo original do projeto da placa de circuito impresso (PCB), desenvolvido no EasyEDA, permitindo sua visualização, edição e reprodução. |
 | [`README.md`](README.md) | Documentação geral do projeto. |
 
 ### Interfaces HTML
